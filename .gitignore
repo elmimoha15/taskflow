@@ -5,6 +5,7 @@ dist
 npm-debug.log*
 .DS_Store
 
-# VULN → SECRETS_COMMITTED_ENV: .env is deliberately NOT ignored here, so it gets
-# committed with real-looking secrets (a very common mistake in AI-built apps).
-# .env
+# FIXED → SECRETS_COMMITTED_ENV: env files are ignored and never committed.
+.env
+.env.*
+!.env.example

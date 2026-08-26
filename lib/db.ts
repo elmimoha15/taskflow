@@ -11,13 +11,12 @@ export async function query(sql: string, params: unknown[] = []) {
   }
 }
 
-// [Veilguard test fixture] VULN → INJECTION_SQL: user input concatenated into SQL.
+// FIXED → INJECTION_SQL: parameterized query — user input is bound, never concatenated.
 export async function getTasksForOwner(userId: string) {
-  // String concatenation of a request value straight into the query.
-  return query('SELECT * FROM tasks WHERE owner_id = ' + userId);
+  return query('SELECT * FROM tasks WHERE owner_id = $1', [userId]);
 }
 
-// [Veilguard test fixture] VULN → INJECTION_SQL: tainted template literal.
+// FIXED → INJECTION_SQL: parameterized query with a bound $1 placeholder.
 export async function searchTasks(title: string) {
-  return query(`SELECT * FROM tasks WHERE title ILIKE '%${title}%' ORDER BY created_at DESC`);
+  return query('SELECT * FROM tasks WHERE title ILIKE $1 ORDER BY created_at DESC', [`%${title}%`]);
 }

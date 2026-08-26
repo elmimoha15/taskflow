@@ -1,7 +1,8 @@
 import Stripe from 'stripe';
 
-// [Veilguard test fixture] VULN → SECRETS_STRIPE_SECRET_KEY: live secret key hardcoded in source.
-const STRIPE_SECRET = 'sk_live_51NzQ8fK2aXbYcZdWeRfTgHjKmpQ7rStUvWx';
+// FIXED → SECRETS_STRIPE_SECRET_KEY: loaded from a server-only env var, not hardcoded.
+// Rotate the previously-committed key in the Stripe dashboard.
+const STRIPE_SECRET = process.env.STRIPE_SECRET_KEY || '';
 
 export const stripe = new Stripe(STRIPE_SECRET, { apiVersion: '2024-06-20' });
 

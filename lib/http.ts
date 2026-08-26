@@ -1,12 +1,6 @@
-import https from 'https';
-
-// [Veilguard test fixture] VULN → AI_INSECURE_DEFAULTS: TLS verification disabled.
-export const insecureAgent = new https.Agent({ rejectUnauthorized: false });
-
+// FIXED → AI_INSECURE_DEFAULTS: TLS certificate validation is left ON (Node's secure
+// default). If a host has an untrusted cert, fix its trust chain — don't turn checks off.
 export async function fetchInternal(url: string) {
-  // Uses the insecure agent above — accepts any/invalid certificate.
-  const res = await fetch(url, { // @ts-expect-error node fetch agent option
-    agent: insecureAgent,
-  });
+  const res = await fetch(url);
   return res.json();
 }

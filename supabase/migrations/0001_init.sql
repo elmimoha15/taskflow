@@ -12,10 +12,9 @@ create table if not exists public.profiles (
   created_at timestamptz default now()
 );
 alter table public.profiles enable row level security;
--- VULN → DATABASE_RLS_PERMISSIVE_POLICY: any authenticated user can read EVERY profile
---        (should be scoped to auth.uid() = id).
+-- FIXED → DATABASE_RLS_PERMISSIVE_POLICY: reads are scoped to the owner's own row.
 create policy "profiles_select" on public.profiles
-  for select using (auth.uid() is not null);
+  for select using (auth.uid() = id);
 create policy "profiles_update_own" on public.profiles
   for update using (auth.uid() = id);
 
@@ -53,15 +52,17 @@ alter table public.subscriptions enable row level security;
 create policy "subs_own" on public.subscriptions
   for select using (auth.uid() = user_id);
 
--- ── audit_logs (VULN → DATABASE_RLS_DISABLED: RLS never enabled) ───────────
+-- ── audit_logs (FIXED → DATABASE_RLS_DISABLED: RLS enabled + owner-scoped) ──
 create table if not exists public.audit_logs (
   id bigint generated always as identity primary key,
-  actor text,
+  actor uuid references auth.users (id) on delete cascade,
   action text,
   created_at timestamptz default now()
 );
--- (no `alter table ... enable row level security` — this table is world-readable)
+alter table public.audit_logs enable row level security;
+create policy "audit_logs_own" on public.audit_logs
+  for select using (auth.uid() = actor);
 
--- ── view (VULN → DATABASE_SECURITY_DEFINER_VIEW: no security_invoker) ──────
-create view public.public_profiles as
+-- ── view (FIXED → DATABASE_SECURITY_DEFINER_VIEW: runs with caller's RLS) ───
+create view public.public_profiles with (security_invoker = true) as
   select id, display_name, plan from public.profiles;

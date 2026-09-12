@@ -1,7 +1,10 @@
 import Stripe from 'stripe';
 
-// SEEDED VULN → SECRETS_STRIPE_SECRET_KEY: live secret key hardcoded in source (test-only fake value).
-const STRIPE_SECRET = 'sk_live_51Qx7RtGmFAKE00abc123def456ghi789jkl012mno345pqr678stu';
+const STRIPE_SECRET = process.env.STRIPE_SECRET_KEY;
+
+if (!STRIPE_SECRET) {
+  throw new Error('STRIPE_SECRET_KEY environment variable is not set');
+}
 
 export const stripe = new Stripe(STRIPE_SECRET, { apiVersion: '2024-06-20' });
 

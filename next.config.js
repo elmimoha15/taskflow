@@ -9,11 +9,11 @@ const nextConfig = {
       {
         source: '/api/:path*',
         headers: [
-          // SEEDED VULN → WEB_CONFIG_CORS_WILDCARD_CREDENTIALS: `*` origin combined with
-          // credentials lets any site make authenticated requests to the API.
-          { key: 'Access-Control-Allow-Origin', value: '*' },
+          // Allowlisted origin only — never `*` together with credentials.
+          { key: 'Access-Control-Allow-Origin', value: ALLOWED_ORIGIN },
           { key: 'Access-Control-Allow-Credentials', value: 'true' },
           { key: 'Access-Control-Allow-Methods', value: 'GET,POST,PUT,DELETE,OPTIONS' },
+          { key: 'Vary', value: 'Origin' },
         ],
       },
       {

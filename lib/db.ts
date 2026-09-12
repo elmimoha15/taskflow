@@ -16,7 +16,7 @@ export async function getTasksForOwner(userId: string) {
   return query('SELECT * FROM tasks WHERE owner_id = $1', [userId]);
 }
 
-// SEEDED VULN → INJECTION_SQL: user input concatenated straight into the SQL string.
+// Parameterized query — user input is bound via $1, never concatenated.
 export async function searchTasks(title: string) {
-  return query(`SELECT * FROM tasks WHERE title ILIKE '%${title}%' ORDER BY created_at DESC`);
+  return query('SELECT * FROM tasks WHERE title ILIKE $1 ORDER BY created_at DESC', [`%${title}%`]);
 }

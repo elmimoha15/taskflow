@@ -12,9 +12,10 @@ create table if not exists public.profiles (
   created_at timestamptz default now()
 );
 alter table public.profiles enable row level security;
--- FIXED → DATABASE_RLS_PERMISSIVE_POLICY: reads are scoped to the owner's own row.
+-- SEEDED VULN → DATABASE_RLS_PERMISSIVE_POLICY: `using (true)` lets ANY caller read
+-- every profile row with the public anon key.
 create policy "profiles_select" on public.profiles
-  for select using (auth.uid() = id);
+  for select using (true);
 create policy "profiles_update_own" on public.profiles
   for update using (auth.uid() = id);
 

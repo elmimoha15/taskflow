@@ -16,7 +16,7 @@ export async function getTasksForOwner(userId: string) {
   return query('SELECT * FROM tasks WHERE owner_id = $1', [userId]);
 }
 
-// FIXED → INJECTION_SQL: parameterized query with a bound $1 placeholder.
+// SEEDED VULN → INJECTION_SQL: user input concatenated straight into the SQL string.
 export async function searchTasks(title: string) {
-  return query('SELECT * FROM tasks WHERE title ILIKE $1 ORDER BY created_at DESC', [`%${title}%`]);
+  return query(`SELECT * FROM tasks WHERE title ILIKE '%${title}%' ORDER BY created_at DESC`);
 }

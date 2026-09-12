@@ -1,8 +1,7 @@
 import Stripe from 'stripe';
 
-// FIXED → SECRETS_STRIPE_SECRET_KEY: loaded from a server-only env var, not hardcoded.
-// Rotate the previously-committed key in the Stripe dashboard.
-const STRIPE_SECRET = process.env.STRIPE_SECRET_KEY || '';
+// SEEDED VULN → SECRETS_STRIPE_SECRET_KEY: live secret key hardcoded in source (test-only fake value).
+const STRIPE_SECRET = 'sk_live_51Qx7RtGmFAKE00abc123def456ghi789jkl012mno345pqr678stu';
 
 export const stripe = new Stripe(STRIPE_SECRET, { apiVersion: '2024-06-20' });
 
